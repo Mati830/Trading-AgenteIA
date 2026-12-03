@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATLAS-IOL | Analizador de inversiones</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header>
+        <h1>ATLAS-IOL</h1>
+        <p>Analizador de oportunidades de inversión</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Mercados</h2>
+
+            <p id="estado-mercado">Preparando conexión con IOL…</p>
+
+            <button id="boton-ggal" type="button">
+                Consultar cotización de GGAL
+            </button>
+
+            <p id="resultado-cotizacion" aria-live="polite">
+                La cotización aparecerá aquí.
+            </p>
+        </section>
+
+        <section>
+            <h2>Oportunidades</h2>
+            <p id="estado-analisis">Todavía no hay análisis disponibles.</p>
+        </section>
+
+        <section>
+            <h2>Cartera simulada</h2>
+            <p id="estado-cartera">Aún no hay operaciones simuladas.</p>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+
+</html>

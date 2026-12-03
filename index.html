@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi app cripto</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 32px;
+            background: #101827;
+            color: #f4f7fb;
+            font: 16px Arial, sans-serif;
+        }
+
+        main {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: #aab6c8;
+        }
+
+        #estado {
+            margin: 24px 0 12px;
+            color: #f0c36a;
+        }
+
+        .moneda {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px;
+            margin: 10px 0;
+            background: #1b2738;
+            border: 1px solid #2b3a50;
+            border-radius: 10px;
+        }
+
+        .precio {
+            font-weight: bold;
+        }
+
+        .subtitulo {
+            color: #aab6c8;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Mi app cripto</h1>
+        <p>Primer paso: ver precios de mercado en tiempo real.</p>
+        <div id="estado">Conectando con Binance…</div>
+        <div id="mercado"></div>
+        <section>
+            <h2>Pares que pasan los filtros</h2>
+            <p>Binance Spot · pares USDT · modo simulación</p>
+            <div id="scanner-status">Preparando scanner…</div>
+            <div id="scanner-results"></div>
+            <h3>Oportunidades detectadas</h3>
+            <div id="signal-status">Todavía no se analizaron las velas.</div>
+            <div id="signal-results"></div>
+            <h3>Cuenta de simulación</h3>
+            <p>Saldo virtual: <strong id="paper-balance">10,00 USDT</strong></p>
+            <p id="paper-position">Sin posición abierta.</p>
+            <p id="paper-status">Esperando la primera operación simulada.</p>
+            <p>
+                Comisión simulada por lado:
+                <input id="comision-simulada" type="number" min="0" step="0.01" value="0.1"> %
+            </p>
+            <div id="paper-history"></div>
+        </section>
+    </main>
+
+    <script>
+        const monedas = {
+            BTCUSDT: { nombre: "Bitcoin", simbolo: "BTC" },
+            ETHUSDT: { nombre: "Ethereum", simbolo: "ETH" },
+            SOLUSDT: { nombre: "Solana", simbolo: "SOL" },
+            ADAUSDT: { nombre: "Cardano", simbolo: "ADA" }
+        };
+
+        const mercado = document.querySelector("#mercado");
+        const estado = document.querySelector("#estado");
+
+        for (const par in monedas) {
+            const moneda = monedas[par];
+            mercado.insertAdjacentHTML("beforeend", `
+        <section class="moneda">
+          <div>
+            <strong>${moneda.nombre}</strong>
+            <div class="subtitulo">${moneda.simbolo} / USDT</div>
+          </div>
+          <div class="precio" id="precio-${moneda.simbolo}">Esperando precio…</div>
+        </section>
+      `);
+        }
+
+        function conectar() {
+            const canales = Object.keys(monedas)
+                .map(par => `${par.toLowerCase()}@ticker`)
+                .join("/");
+
+            const socket = new WebSocket(
+                `wss://stream.binance.com:9443/stream?streams=${canales}`
+            );
+
+            socket.onopen = () => {
+                estado.textContent = "Conectado; esperando cotizaciones…";
+            };
+
+            socket.onmessage = (evento) => {
+                const mensaje = JSON.parse(evento.data);
+                const ticker = mensaje.data;
+                const moneda = monedas[ticker.s];
+
+                if (!moneda) return;
+
+                const precio = Number(ticker.c).toLocaleString("es-AR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 6
+                });
+
+                document.querySelector(`#precio-${moneda.simbolo}`).textContent =
+                    `${precio} USDT`;
+
+                estado.textContent =
+                    `Datos en vivo · última actualización: ${new Date().toLocaleTimeString("es-AR")}`;
+            };
+
+            socket.onclose = () => {
+                estado.textContent = "Se perdió la conexión; intentando reconectar…";
+                setTimeout(conectar, 3000);
+            };
+
+            socket.onerror = () => socket.close();
+        }
+
+        conectar();
+    </script>
+    <script src="config-riesgo.js"></script>
+    <script src="contrato-agentes.js"></script>
+    <script src="agente-riesgo.js"></script>
+    <script src="analista-mercado.js"></script>
+    <script src="scanner.js"></script>
+</body>
+
+</html>
